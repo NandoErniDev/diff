@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState, type RefObject } from 'react'
+import { splitLines } from '../lib/diff'
 import { Icon } from './Icon'
 
 export type EditorSide = 'original' | 'modified'
@@ -33,7 +34,7 @@ export function EditorPane({
   const fileInput = useRef<HTMLInputElement>(null)
   const [dragging, setDragging] = useState(false)
 
-  const lineCount = value === '' ? 1 : value.split('\n').length
+  const lineCount = useMemo(() => Math.max(splitLines(value).length, 1), [value])
 
   const gutter = useMemo(() => {
     const count = Math.min(lineCount, GUTTER_LIMIT)

@@ -82,26 +82,37 @@ type InlineEntry = {
 function buildInline(rows: DiffRow[]): InlineEntry[] {
   const entries: InlineEntry[] = []
   rows.forEach((row, index) => {
-    if (row.left && row.right) {
+    if (row.kind === 'equal' && row.left && row.right) {
+      entries.push({
+        key: `${index}-same`,
+        kind: 'equal',
+        oldLine: row.left.line,
+        newLine: row.right.line,
+        marker: '',
+        segments: row.left.segments,
+        text: row.left.text,
+        highlight: false,
+      })
+    } else if (row.kind === 'modified' && row.left && row.right) {
       entries.push({
         key: `${index}-old`,
         kind: 'removed',
         oldLine: row.left.line,
         newLine: null,
-        marker: row.kind === 'modified' ? '−' : '',
+        marker: '−',
         segments: row.left.segments,
         text: row.left.text,
-        highlight: row.kind === 'modified',
+        highlight: true,
       })
       entries.push({
         key: `${index}-new`,
         kind: 'added',
         oldLine: null,
         newLine: row.right.line,
-        marker: row.kind === 'modified' ? '+' : '',
+        marker: '+',
         segments: row.right.segments,
         text: row.right.text,
-        highlight: row.kind === 'modified',
+        highlight: true,
       })
     } else if (row.left) {
       entries.push({
